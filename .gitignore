@@ -156,7 +156,7 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-/Page
+/Page/*
 !/Page/Prefub.html
-!/Page/style.css
+!/Page/styles.css
 client_secret*
