@@ -160,3 +160,4 @@ vite.config.ts.timestamp-*
 !/Page/Prefub.html
 !/Page/styles.css
 client_secret*
+george*

@@ -13,7 +13,7 @@ function getContents(_path){
 function setContents(_path, _content){
   try {
     fs.writeFileSync(_path, _content);
-    console.log('File written successfully!');
+    console.log(`File written successfully! at ${_path}`);
   } catch (err) {
     console.error(err);
   }

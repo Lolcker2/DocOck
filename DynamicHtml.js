@@ -15,11 +15,25 @@ function getStyles(obj)
     return propertyNames
 }
 
-function getHtml(elements)
+function _parseField(field)
 {
-  const result = elements.filter((element) => {return element.paragraph}).map((element) => 
+    return `${field.magnitude}${field.unit}`;
+}
+
+function resolveObjectRefrence(reference)
+{
+    const uri = reference.inlineObjectProperties.embeddedObject.imageProperties.contentUri;
+    const size = reference.inlineObjectProperties.embeddedObject.size;
+
+    return `background: url('${uri}') center / cover no-repeat;width: ${_parseField(size.width)};height: ${_parseField(size.height)};`
+}
+
+function getHtml(tab)
+{
+  const result = tab.body.content.filter((element) => {return element.paragraph}).map((element) => 
   {
     let wrapper;
+
     if(element.paragraph.paragraphStyle.namedStyleType && 
       element.paragraph.paragraphStyle.namedStyleType.includes('HEADING'))
     {
@@ -29,17 +43,28 @@ function getHtml(elements)
     {
         wrapper = createElement("p");
     }
+    else if(element.paragraph.elements.length > 0 && element.paragraph.elements[0].inlineObjectElement) // this if is unnecceary
+    {
+        wrapper = createElement("div");
+    }
     else{return;}
 
+    console.log(JSON.stringify(wrapper, null, 2));
     for(elem of element.paragraph.elements)
     {
-        if(getStyles(elem.textRun.textStyle).length > 0)
+        if(elem.inlineObjectElement)
+        {
+            wrapper.style = resolveObjectRefrence(tab.inlineObjects[elem.inlineObjectElement.inlineObjectId]);            
+        }
+        
+        else if(elem.textRun && getStyles(elem.textRun.textStyle).length > 0)
         {
             let span = createElement("span");
             span.appendChild(elem.textRun.content);
             span.className = getStyles(elem.textRun.textStyle).toString().replace(",", " ");
             wrapper.appendChild(span);
         }
+        
         else
         {   
             wrapper.appendChild(elem.textRun.content);
