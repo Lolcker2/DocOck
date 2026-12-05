@@ -64,7 +64,7 @@ async function authenticate() {
       });
     destroyer(server);
   });
-}
+} 
 
 // returns the prefub html file
 function loadPrefub()
