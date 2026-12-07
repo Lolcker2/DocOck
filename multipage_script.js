@@ -81,11 +81,11 @@ function metaData(_contents)
   console.log(`date: ${mDate} ID: ${categoryId}`);
 }
 
-function Main()
+async function Main()
 {
   authenticate()
   .then((client) => {
-    fetchDocs(client).then(docData => {
+    fetchDocs(client).then(async docData => {
       const prefub = loadPrefub();
       for(doc of docData)
       {
@@ -101,7 +101,8 @@ function Main()
 
         let result = JSON.stringify(doc, null, 2);
         setContents("./george.json", result);
-        const pageContent = prefub.replace("<!-- Article Here. -->", getHtml(doc.documentTab).join("\n"));
+        const html = await getHtml(doc.documentTab);
+        const pageContent = prefub.replace("<!-- Article Here. -->", html.join("\n"));
         setContents(`${process.env.PAGE_FOLDER}/${doc.tabProperties.title}.html`, pageContent);        
       }
     });

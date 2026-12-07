@@ -27,4 +27,23 @@ function newPage(_name)
     return `${_name}.html`;
 }
 
-module.exports = {getContents, setContents, newPage};
+// given a uri and a destenation path, downloads the image from the uri and saves
+// at the destination path
+async function fetchImage(_uri, _name, _dest = './Page/public/images') {
+  const response = await fetch(_uri);
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
+  }
+
+  const contentType = response.headers.get('content-type') || 'image/png';
+  const ext = contentType.split('/')[1]?.split(';')[0] || 'png';
+  const arrayBuffer = await response.arrayBuffer();
+  
+  const _path = `${_dest}/${_name}.${ext}`;
+  setContents(_path, Buffer.from(arrayBuffer));
+  return `./${_path.replace(/^\.\/[^/]*\//, "")}`;
+}
+
+
+module.exports = {getContents, setContents, newPage, fetchImage};

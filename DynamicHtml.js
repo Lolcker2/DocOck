@@ -1,4 +1,5 @@
 const {createElement} = require('./DynamicElements');
+const {fetchImage} = require('./FileManagment');
 
 function getStyles(obj)
 {
@@ -20,17 +21,18 @@ function _parseField(field)
     return `${field.magnitude}${field.unit}`;
 }
 
-function resolveObjectRefrence(reference)
+async function resolveObjectRefrence(reference)
 {
     const uri = reference.inlineObjectProperties.embeddedObject.imageProperties.contentUri;
     const size = reference.inlineObjectProperties.embeddedObject.size;
-
-    return `background: url('${uri}') center / cover no-repeat;width: ${_parseField(size.width)};height: ${_parseField(size.height)};`
+    const image = await fetchImage(uri, reference.objectId);
+    console.log(`background: url('${image}') center / cover no-repeat;width: ${_parseField(size.width)};height: ${_parseField(size.height)};`);
+    return `background: url('${image}') center / cover no-repeat;width: ${_parseField(size.width)};height: ${_parseField(size.height)};`
 }
 
-function getHtml(tab)
+async function getHtml(tab)
 {
-  const result = tab.body.content.filter((element) => {return element.paragraph}).map((element) => 
+  const result = Promise.all(tab.body.content.filter((element) => {return element.paragraph}).map( async (element) => 
   {
     let wrapper;
 
@@ -49,12 +51,12 @@ function getHtml(tab)
     }
     else{return;}
 
-    console.log(JSON.stringify(wrapper, null, 2));
     for(elem of element.paragraph.elements)
     {
         if(elem.inlineObjectElement)
         {
-            wrapper.style = resolveObjectRefrence(tab.inlineObjects[elem.inlineObjectElement.inlineObjectId]);            
+            const style = await resolveObjectRefrence(tab.inlineObjects[elem.inlineObjectElement.inlineObjectId]);            wrapper.style = style; 
+            console.log(`\n final style: ${wrapper.style}`);
         }
         
         else if(elem.textRun && getStyles(elem.textRun.textStyle).length > 0)
@@ -71,7 +73,7 @@ function getHtml(tab)
         }
     }
     return wrapper.outerHTML();
-  }); 
+  })); 
   return result;
 }
 
