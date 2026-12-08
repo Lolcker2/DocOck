@@ -99,8 +99,6 @@ async function Main()
         if(doc.tabProperties.title != "Georgism & Implementation")
         {continue;}
 
-        let result = JSON.stringify(doc, null, 2);
-        setContents("./george.json", result);
         const html = await getHtml(doc.documentTab);
         const pageContent = prefub.replace("<!-- Article Here. -->", html.join("\n"));
         setContents(`${process.env.PAGE_FOLDER}/${doc.tabProperties.title}.html`, pageContent);        
